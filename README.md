@@ -124,6 +124,105 @@ You can edit `statusline.sh` to:
 - Change cache hit thresholds (green at ≥70%, yellow at ≥30%, red below)
 - Add or remove lines
 
+---
+
+## Compact statusline (`statusline-compact.sh`)
+
+A minimal single-line variant that shows only the essential fields.
+
+### Preview
+
+```
+Opus | $0.012 | ctx:8% | NORMAL | agent:security-reviewer | wt:my-feature
+```
+
+### What it shows
+
+| Field | When shown | Color |
+|---|---|---|
+| Model name | Always | Cyan |
+| Total cost | Always | Yellow |
+| Context used % | Always | Green / Yellow / Red |
+| `>200K` warning | When context exceeds 200K tokens | Bold red |
+| Vim mode | Only when vim mode is active | Dim |
+| `agent:<name>` | Only when running inside a named agent | Dim label |
+| `wt:<name>` | Only when inside a worktree | Dim label |
+
+Fields that are empty or inactive are omitted entirely, keeping the line short.
+
+### Installation
+
+```bash
+curl -o ~/.claude/statusline-compact.sh https://raw.githubusercontent.com/hugohvf/claude-code-statusline/main/statusline-compact.sh
+chmod +x ~/.claude/statusline-compact.sh
+```
+
+Then update `~/.claude/settings.json`:
+
+```json
+{
+  "statusLine": {
+    "type": "command",
+    "command": "~/.claude/statusline-compact.sh"
+  }
+}
+```
+
+---
+
+## Full statusline (`statusline-full.sh`)
+
+A richer variant that displays every piece of information available from the Claude Code JSON payload in a bordered, multi-section box.
+
+### Preview
+
+```
+╭──────────────────────────────────────────────────────────────────╮
+│ Claude Code v1.0.80  Opus (claude-opus-4-6)                      │
+├──────────────────────────────────────────────────────────────────┤
+│ Cost: $0.012 (R$0,07)  Duration: 45s  +156 -23 lines            │
+│ ████████░░ 8%  in: 15.2k/200.0k  out: 4.5k                      │
+│ Cache read: 2.0k (13% hit)  write: 5.0k  curr in: 8.5k  out: 1.2k │
+├──────────────────────────────────────────────────────────────────┤
+│ Worktree: my-feature  branch: worktree-my-feature  <- main       │
+├──────────────────────────────────────────────────────────────────┤
+│ Agent: security-reviewer  Vim: NORMAL  Dir: my-project           │
+╰──────────────────────────────────────────────────────────────────╯
+```
+
+### What each section shows
+
+| Section | Fields |
+|---|---|
+| Header | Claude Code version, model display name, model ID |
+| Cost | Total cost USD + BRL, session duration, lines added/removed |
+| Context | Progress bar, used %, cumulative input/output tokens vs window size |
+| Cache | Read tokens (hit %), write tokens, current-turn input and output tokens |
+| Worktree | Worktree name, active branch, origin branch (shown only when in a worktree) |
+| Footer | Agent name, Vim mode, current directory name (only non-empty fields shown) |
+
+The Worktree and Footer sections are omitted entirely when the fields are empty. The box width auto-adjusts to the longest line.
+
+### Installation
+
+```bash
+curl -o ~/.claude/statusline-full.sh https://raw.githubusercontent.com/hugohvf/claude-code-statusline/main/statusline-full.sh
+chmod +x ~/.claude/statusline-full.sh
+```
+
+Then update `~/.claude/settings.json`:
+
+```json
+{
+  "statusLine": {
+    "type": "command",
+    "command": "~/.claude/statusline-full.sh"
+  }
+}
+```
+
+---
+
 ## License
 
 MIT
