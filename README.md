@@ -6,20 +6,18 @@ A custom statusline script for [Claude Code](https://claude.ai/code) that shows 
 
 ```
 [claude-sonnet-4-6] 📁 my-project | 🌿 main
-████████░░ 78% of 200K | $0.42 (R$2,39) | ⏱️ 8m 15s
-cache: 62K read (81% hit)
+████████░░ 78% of 200K | $0.42 (R$2,39) | ⏱️ 8m 15s | 80% cache
 ```
 
-Three lines of information at a glance:
+Two lines of information at a glance:
 1. **Model** + working directory + git branch
-2. **Context window** progress bar + percentage + window size + cost (USD and BRL) + session duration
-3. **Prompt cache** hit rate and tokens read from cache
+2. **Context window** progress bar + percentage + window size + cost (USD and BRL) + session duration + prompt cache hit %
 
 ## Features
 
 - Context window usage bar (green → yellow → red as you approach the limit)
 - Session cost in USD with live BRL conversion (fetched from [AwesomeAPI](https://economia.awesomeapi.com.br), cached 24h, with offline fallback)
-- Prompt cache hit rate — highlights when you're saving money via caching (90% cheaper than regular input tokens)
+- Prompt cache hit % from the last API response — highlights when you're saving money via caching (90% cheaper than regular input tokens)
 - Warning indicator when context exceeds 200K tokens
 - Git branch display when inside a git repository
 - Supports both 200K and 1M (extended) context windows
@@ -97,6 +95,22 @@ This statusline is exclusive to **Claude Code** (the official Anthropic CLI). Ot
 | OpenAI Codex CLI | ❌ Not supported |
 | GitHub Copilot | ❌ Not supported |
 
+### Compatibility & verification
+
+| | |
+|---|---|
+| **Last updated** | 2026-07-05 |
+| **Verified against Claude Code** | v2.1.201 |
+| **Official docs** | [statusline](https://code.claude.com/docs/en/statusline) |
+
+Re-verify when upgrading Claude Code — especially `context_window` fields (breaking change in v2.1.132: `total_input_tokens` switched from cumulative to current-window).
+
+### Session behavior
+
+- **`/compact`**: cost and duration are preserved; context % and cache data become `null` until the next API call — the statusline shows `—%` and omits the cache segment until then
+- **`/clear` / `/new`**: creates a new session — cost and duration reset to zero automatically
+- **Subagents**: the main statusline has no subagent task list; in-session API cost still flows into `cost.total_cost_usd`. For custom subagent row formatting, use `subagentStatusLine` (separate config). To keep the timer and cost updating while a coordinator waits on background subagents, add `"refreshInterval": 5` to your `statusLine` config
+
 ---
 
 ## Requirements
@@ -108,7 +122,7 @@ This statusline is exclusive to **Claude Code** (the official Anthropic CLI). Ot
 
 ## How it works
 
-Claude Code passes a JSON payload to the statusline command via stdin on every update. The script reads it using `jq`, extracts the relevant fields, formats them, and prints up to 3 lines to stdout.
+Claude Code passes a JSON payload to the statusline command via stdin on every update. The script reads it using `jq`, extracts the relevant fields, formats them, and prints 2 lines to stdout.
 
 The USD→BRL exchange rate is fetched once per day from [AwesomeAPI](https://economia.awesomeapi.com.br/json/last/USD-BRL) and cached at `/tmp/statusline-usd-brl`. If the request fails or you're offline, it falls back to `5.70`.
 
